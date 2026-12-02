@@ -310,7 +310,7 @@ id,name_eng,name_local,abbrev_name,issn,eissn,tci_tier,status,main_area
 309,Naresuan Phayao Journal,วารสารนเรศวรพะเยา,Naresaun Phayao J,1906-2141,2697-4401,none,inactive,life_sciences
 310,Journal of Library and Information Science Srinakharinwirot University,วารสารบรรณศาสตร์ มศว,JLISSWU,0125-2836,2651-0707,3,active,social_sciences
 311,SWU Educational Adminitration Journal,วารสารบริหารการศึกษา มศว,SWU Educational Administration,1685-2257,,3,active,social_sciences
-312,Journal of Educational Administration Khon Kaen University,วารสารบริหารการศึกษา มหาวิทยาลัยขอนแก่น,J Ed Admin KKU,1686-6916,2673-0804,3,active,social_sciences
+312,Journal of Educational Administration Khon Kaen University,วารสารบริหารการศึกษา มหาวิทยาลัยขอนแก่น,J Ed Admin KKU,1686-6916,2673-0804,none,ceased,social_sciences
 313,"Journal of Educational Administration, Silpakorn University",วารสารการบริหารการศึกษา มหาวิทยาลัยศิลปากร,Educational Administration,,2697-4541,3,active,social_sciences
 314,BUABANDIT JOURNAL OF EDUCATIONAL ADMINISITRATION,วารสารบริหารการศึกษาบัวบัณฑิต,,1513-007X,,none,inactive,social_sciences
 315,Journal of Business Administration,วารสารบริหารธุรกิจ,JBA,,2774-0153,1,active,social_sciences
@@ -444,7 +444,7 @@ id,name_eng,name_local,abbrev_name,issn,eissn,tci_tier,status,main_area
 443,Vacana: Journal of Language and Linguistics,วารสารวจนะ,VCN,2287-0903,,none,inactive,social_sciences
 444,Thai Journal of Forestry,วารสารวนศาสตร์,TJF,0857-1724,,none,inactive,
 445,KKU Research Journal,วารสารวิจัย มข.,,0859-3957,,none,inactive,
-446,KKU Research Journal (Graduate Studies),วารสารวิจัย มข. (ฉบับบัณฑิตศึกษา),KKU Res J (GS),,2672-9636,2,active,physical_sciences
+446,KKU Research Journal (Graduate Studies),วารสารวิจัย มข. (ฉบับบัณฑิตศึกษา),KKU Res J (GS),,2672-9636,none,ceased,physical_sciences
 447,KKU Research Journal (Graduate Studies) Humanities and Social Sciences,วารสารวิจัย มข. (ฉบับบัณฑิตศึกษา) สาขามนุษยศาสตร์และสังคมศาสตร์,KKU Res J HS (GS),,2672-9644,2,active,social_sciences
 448,KKU Research Journal of Humanities and Social Sciences (Business and Economies),วารสารวิจัย มข. ฉบับสาขามนุษยศาสตร์และสังคมศาสตร์ (ฉบับธุรกิจและเศรษฐกิจ),,1685-2532,,none,inactive,
 449,UTK Journal,วารสารวิจัย มทร.กรุงเทพ,,1906-0874,,none,inactive,
