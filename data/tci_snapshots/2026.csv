@@ -1002,7 +1002,7 @@ id,name_eng,name_local,abbrev_name,issn,eissn,tci_tier,status,main_area
 11420,Journal of Legal Entity Management and Local Innovation,วารสารการบริหารนิติบุคคลและนวัตกรรมท้องถิ่น,,2697-6161,,none,inactive,social_sciences
 11422,Public Health Policy and Laws Journal,วารสารกฎหมายและนโยบายสาธารณสุข,,2697-6250,2697-6285,none,inactive,social_sciences
 11423,Academic Journal Thailand National Sports University,วารสารวิชาการ มหาวิทยาลัยการกีฬาแห่งชาติ,,,2985-2889,1,name_changed,health_sciences
-11424,RMUTL Journal of Business Administration and Liberal Arts,วารสารบริหารธุรกิจและศิลปศาสตร์ ราชมงคลล้านนา,,3027-6470,3027-6543,1,name_changed,
+11424,RMUTL Journal of Business Administration and Liberal Arts,วารสารบริหารธุรกิจและศิลปศาสตร์ ราชมงคลล้านนา,,3027-6470,3027-6543,1,name_changed,social_sciences
 11439,Journal of Tropical Forest Research,,JTFR,2586-8926,,3,active,life_sciences
 11440,Journal of Educational Technology and Communications Faculty of Education Mahasarakham University,วารสารเทคโนโลยีและสื่อสารการศึกษา คณะศึกษาศาสตร์ มหาวิทยาลัยมหาสารคาม,JETC,,2985-0827,2,active,social_sciences
 11441,Journal of Buddhistic Sociology,วารสารพุทธสังคมวิทยาปริทรรศน์,BSJ,2697-5130,2697-5254,2,active,social_sciences
@@ -1044,7 +1044,7 @@ id,name_eng,name_local,abbrev_name,issn,eissn,tci_tier,status,main_area
 11481,PAṆIDHĀNA JOURNAL,วารสารปณิธาน,PDJ,1905-6788,,2,name_changed,social_sciences
 11482,Thai Dental Public Health Journal,วิทยาสารทันตสาธารณสุข,Th Dent PH J ; Th Dent Public Health J,,3027-7469,1,name_changed,health_sciences
 11483,Engineering Journal of Research and Development,วิศวกรรมสารฉบับวิจัยและพัฒนา,,2730-1761,2730-2733,2,name_changed,physical_sciences
-11484,Journal of Thai Association of Radiation Oncology,,JTARO,,2730-177X,1,name_changed,
+11484,Journal of Thai Association of Radiation Oncology,,JTARO,,2730-177X,1,name_changed,health_sciences
 11485,Humanities and Social Sciences Journal of Pibulsongkram Rajabhat University,วารสารมนุษยศาสตร์และสังคมศาสตร์ มหาวิทยาลัยราชภัฏพิบูลสงคราม,,2985-0479,2985-0487,1,name_changed,social_sciences
 11503,Journal of Health and Nursing Education,วารสารสุขภาพและการศึกษาพยาบาล,J. H. Nsg. Edu.,,2985-1033,1,name_changed,health_sciences
 11504,Songklanakarin Journal of Management Sciences,วารสารวิทยาการจัดการ มหาวิทยาลัยสงขลานครินทร์,SJMS,,2730-3462,1,name_changed,social_sciences
@@ -1241,7 +1241,7 @@ id,name_eng,name_local,abbrev_name,issn,eissn,tci_tier,status,main_area
 11725,URU Journal of Integrated Sciences for Development,วารสารสหวิทยาการเพื่อการพัฒนา มหาวิทยาลัยราชภัฏอุตรดิตถ์,,,2821-9708,2,name_changed,social_sciences
 11726,Biomedical Sciences and Clinical Medicine,,,,2774-1079,1,name_changed,health_sciences
 11728,Journal of Family Business and Management Studies,,FBMS,,2821-9643,3,name_changed,social_sciences
-11730,Journal of Social Sciences and Humanities Research in Asia,,JSHRA,2774-1044,2822-0986,1,name_changed,
+11730,Journal of Social Sciences and Humanities Research in Asia,,JSHRA,2774-1044,2822-0986,1,name_changed,social_sciences
 11731,Vajira Medical Journal: Journal of Urban Medicine,วชิรเวชสารและวารสารเวชศาสตร์เขตเมือง,Vajira Med J,2822-1184,2822-1192,none,inactive,health_sciences
 11732,Journal of Social Innovation and Mass Communication Technology,วารสารนวัตกรรมสังคมและเทคโนโลยีสื่อสารมวลชน,JSMT,,2822-0463,2,name_changed,social_sciences
 11733,Journal of Applied Science and Emerging Technology,,JASET,2822-1451,2822-1508,2,name_changed,physical_sciences
@@ -1256,7 +1256,7 @@ id,name_eng,name_local,abbrev_name,issn,eissn,tci_tier,status,main_area
 11742,Food Agricultural Sciences and Technology (FAST),,FAST,2822-1001,2822-101X,1,name_changed,physical_sciences
 11744,Journal of Organizational Innovation and Culture,วารสารนวัตกรรมและวัฒนธรรมองค์การ,,2822-0854,2822-0862,2,name_changed,social_sciences
 11745,Nursing Research and Innovation Journal,วารสารวิจัยและนวัตกรรมทางการพยาบาล,Nurs Res Inno J,2822-1370,2822-1389,1,name_changed,health_sciences
-11746,Science Essence Journal,,Sci. Ess. J. or SEJ,,2985-0290,1,name_changed,
+11746,Science Essence Journal,,Sci. Ess. J. or SEJ,,2985-0290,1,name_changed,physical_sciences
 11747,Journal of Inclusive and Innovative Education,,,,2985-0266,1,name_changed,social_sciences
 11748,Journal of Studies in the Field of Humanities,วารสารมนุษยศาสตร์วิชาการ,,,2985-0568,1,name_changed,social_sciences
 11749,Journal of Social Development and Management Strategy,วารสารพัฒนาสังคมและยุทธศาสตร์การบริหาร,JSDMS,2985-0509,2985-0517,2,name_changed,social_sciences
@@ -1334,7 +1334,7 @@ id,name_eng,name_local,abbrev_name,issn,eissn,tci_tier,status,main_area
 11821,UBRU International Journal,,ubruij,,2774-0439,2,active,social_sciences
 11822,Journal of Setthawit Review,วารสารเสฏฐวิทย์ปริทัศน์,JSR,,2822-0994,2,active,social_sciences
 11823,Journal of Communication and Integrated Media,วารสารการสื่อสารและสื่อบูรณาการ,,2985-0665,2985-0673,2,name_changed,social_sciences
-11829,Journal of Contemporary Social Sciences and Humanities,,JCSH,2985-0541,2985-055X,1,name_changed,
+11829,Journal of Contemporary Social Sciences and Humanities,,JCSH,2985-0541,2985-055X,1,name_changed,social_sciences
 11830,MENARA : Journal of Islamic and Contemporary Issues (M-JICI),มนารอ : วารสารประเด็นอิสลามร่วมสมัย,MENARA,,2730-2547,2,active,social_sciences
 11832,Journal of Applied Economics and Management Strategy,วารสารเศรษฐศาสตร์ประยุกต์และกลยุทธ์การจัดการ,JAEMS,,2985-1408,1,name_changed,social_sciences
 11833,Natural and Life Sciences Communications,,Nat. Life Sci. Commun.,,2822-0838,1,name_changed,health_sciences
