@@ -142,11 +142,17 @@ async function fromSavedSession(): Promise<Saved> {
   return { user: null, known: r.error === 'no_session' } // api() already forgot a session the backend refused
 }
 
-/** Resolves the e-mail session: a one-time code from the link, else the stored session. */
+/** Resolves the e-mail session: the stored session, or a one-time code from the link.
+ *  The code is exchanged only when the visitor presses the button on the page (`confirmLogin`), never
+ *  on load: Outlook's Safe Links opens every link in a mail within seconds of delivery, in a browser that
+ *  runs the page's script, and used up the one-time code before the lecturer clicked (log, 2026-12-21:
+ *  each link verified 20–30 s after it was sent, then "already used" on the lecturer's own click). */
 export function useEmailUser(loginCode?: string) {
   const [user, setUser] = useState<EmailUser | null>(cached)
   const [checking, setChecking] = useState(!checked || !!loginCode)
   const [notice, setNotice] = useState<string>()
+  const [pendingCode, setPendingCode] = useState<string>()
+  const [confirming, setConfirming] = useState(false)
   useEffect(() => {
     listeners.add(setUser)
     return () => {
@@ -156,46 +162,67 @@ export function useEmailUser(loginCode?: string) {
   useEffect(() => {
     if (checked && !loginCode) return
     let on = true
-    if (loginCode) setChecking(true)
-    const run = async (): Promise<Saved> => {
-      if (loginCode) {
-        try {
-          window.history.replaceState(null, '', `${window.location.pathname}#/me`)
-        } catch {
-          /* ignore */
-        }
-        const r = await api({ action: 'verify', code: loginCode }).catch(() => ({ ok: false, error: '' }) as ApiErr)
-        if (r.ok && r.session) {
-          // The backend says which kind of session it made; a backend that predates that answer is read
-          // from the lifetime, which depends on this device's clock.
-          const remember = typeof r.remember === 'boolean' ? r.remember : r.expires ? new Date(r.expires).getTime() - Date.now() > 24 * 3600 * 1000 : false
-          sessionStore.set(r.session, remember)
-          return { user: { email: r.email ?? '', nameEn: r.nameEn ?? '', isAdmin: !!r.isAdmin }, known: true }
-        }
-        // A used or expired link must not log out a session this browser still has.
-        const kept = await fromSavedSession()
-        if (on && !kept.user) setNotice(errorText(r.ok ? '' : r.error))
-        return kept
+    if (loginCode) {
+      setChecking(true)
+      // Off the address bar, so a reload or a shared screen does not carry the code.
+      try {
+        window.history.replaceState(null, '', `${window.location.pathname}#/me`)
+      } catch {
+        /* ignore */
       }
-      if (!inflight) inflight = fromSavedSession().finally(() => (inflight = null))
-      return inflight
     }
-    void run()
+    if (!inflight) inflight = fromSavedSession().finally(() => (inflight = null))
+    void inflight
       .then((v) => {
         checked = v.known
         setCached(v.user)
+        // Already signed in here: the link is not needed (and stays unused).
+        if (on && loginCode && !v.user) setPendingCode(loginCode)
       })
       .finally(() => on && setChecking(false))
     return () => {
       on = false
     }
   }, [loginCode])
+  const confirmLogin = async () => {
+    if (!pendingCode) return
+    setConfirming(true)
+    setNotice(undefined)
+    const r = await api({ action: 'verify', code: pendingCode }).catch(() => ({ ok: false, error: '' }) as ApiErr)
+    setConfirming(false)
+    setPendingCode(undefined)
+    if (r.ok && r.session) {
+      // The backend says which kind of session it made; a backend that predates that answer is read
+      // from the lifetime, which depends on this device's clock.
+      const remember = typeof r.remember === 'boolean' ? r.remember : r.expires ? new Date(r.expires).getTime() - Date.now() > 24 * 3600 * 1000 : false
+      sessionStore.set(r.session, remember)
+      checked = true
+      setCached({ email: r.email ?? '', nameEn: r.nameEn ?? '', isAdmin: !!r.isAdmin })
+      return
+    }
+    setNotice(errorText(r.ok ? '' : r.error))
+  }
   const logout = () => {
     const s = sessionStore.get()
     dropSession()
     if (s) void api({ action: 'logout', session: s }).catch(() => undefined)
   }
-  return { user, checking, notice, logout }
+  return { user, checking, notice, logout, pendingCode, confirming, confirmLogin }
+}
+
+/** The page the e-mail link opens: one button exchanges the code for a session. */
+export function ConfirmLogin({ busy, onConfirm }: { busy: boolean; onConfirm: () => void }) {
+  return (
+    <GateShell icon="mail" eyebrow="สำหรับอาจารย์" title="ตรวจสอบคุณสมบัติของฉัน" intro="ลิงก์จากอีเมลของท่านพร้อมใช้งาน กดปุ่มด้านล่างเพื่อเข้าสู่ระบบในเบราว์เซอร์นี้" steps={['ใส่อีเมลมหาวิทยาลัย @up.ac.th', 'เปิดอีเมลแล้วคลิกลิงก์ภายใน 24 ชั่วโมง', 'กดปุ่ม เข้าสู่ระบบ ในหน้านี้']}>
+      <div className="gate-form">
+        <h2 className="gate-form-title">ยืนยันการเข้าสู่ระบบ</h2>
+        <p>กดปุ่มเพื่อเข้าสู่ระบบ ลิงก์ในอีเมลใช้ได้ครั้งเดียว</p>
+        <button type="button" className="btn btn-primary gate-submit" disabled={busy} onClick={onConfirm} autoFocus={DESKTOP}>
+          {busy ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}
+        </button>
+      </div>
+    </GateShell>
+  )
 }
 
 /** "Send me a sign-in link" card. */

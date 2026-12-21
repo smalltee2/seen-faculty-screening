@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>คู่มือการใช้งาน ตรวจสอบคุณสมบัติของฉัน</title>
+<style>
+@font-face { font-family: 'Sarabun'; src: url('file:///Users/tumamnuaylojaroen/Desktop/qualify_staff_seen/seen-faculty-screening/docs/manual/fonts/Sarabun-Regular.ttf'); font-weight: 400; }
+@font-face { font-family: 'Sarabun'; src: url('file:///Users/tumamnuaylojaroen/Desktop/qualify_staff_seen/seen-faculty-screening/docs/manual/fonts/Sarabun-Bold.ttf'); font-weight: 700; }
+@page { size: A4; margin: 16mm 16mm 18mm; }
+:root { --green: #1d5c33; --green-tint: #ecf3ee; --orange: #b04a0d; --ink: #2c2a25; --muted: #5c5850; --line: #d9d4ca; }
+* { box-sizing: border-box; }
+body { font-family: 'Sarabun', sans-serif; font-size: 11.5pt; line-height: 1.55; color: var(--ink); margin: 0; }
+h1 { font-size: 26pt; line-height: 1.2; color: var(--green); margin: 0 0 6pt; }
+h2 { font-size: 16pt; color: var(--green); margin: 0 0 4pt; padding-bottom: 3pt; border-bottom: 2pt solid var(--orange); break-after: avoid; }
+h3 { font-size: 12.5pt; color: var(--orange); margin: 10pt 0 2pt; break-after: avoid; }
+p { margin: 0 0 6pt; }
+.lead { color: var(--muted); margin-bottom: 8pt; }
+section { break-before: page; }
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; }
+.cover .kicker { color: var(--orange); font-weight: 700; font-size: 13pt; }
+.cover .sub { font-size: 14pt; color: var(--muted); margin-bottom: 18pt; }
+.cover .url { background: var(--green-tint); border-left: 4pt solid var(--green); padding: 8pt 12pt; font-size: 12pt; }
+.cover .edition { margin-top: auto; color: var(--muted); }
+figure { margin: 6pt 0 4pt; break-inside: avoid; }
+.shot { position: relative; border: 0.75pt solid var(--line); border-radius: 4pt; overflow: hidden; }
+.shot img { display: block; width: 100%; }
+.badge { position: absolute; transform: translate(-50%, -50%); width: 17pt; height: 17pt; border-radius: 50%;
+  background: var(--orange); color: #fff; font-weight: 700; font-size: 10pt; line-height: 17pt; text-align: center;
+  border: 1.5pt solid #fff; box-shadow: 0 1pt 3pt rgba(0,0,0,.35); }
+ol.legend { margin: 4pt 0 8pt; padding-left: 0; list-style: none; counter-reset: n; break-inside: avoid; }
+ol.legend li { counter-increment: n; position: relative; padding-left: 22pt; margin-bottom: 2pt; }
+ol.legend li::before { content: counter(n); position: absolute; left: 0; top: 2pt; width: 15pt; height: 15pt; border-radius: 50%;
+  background: var(--orange); color: #fff; font-weight: 700; font-size: 9pt; line-height: 15pt; text-align: center; }
+.note { background: #f6f3ed; border-left: 3pt solid var(--orange); padding: 5pt 9pt; margin: 6pt 0; break-inside: avoid; }
+.years { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3pt; margin: 6pt 0 8pt; text-align: center; font-size: 10pt; }
+.years div { background: var(--green-tint); color: var(--green); border-radius: 3pt; padding: 4pt 2pt; }
+.years div.now { background: var(--green); color: #fff; }
+.years div.old { background: #eeeeec; color: var(--muted); }
+.years b { display: block; font-size: 10.5pt; }
+.phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8pt; margin: 6pt 0; }
+.phone { margin: 0; }
+.phone figcaption { text-align: center; font-size: 10pt; color: var(--muted); margin-top: 3pt; }
+ul { margin: 2pt 0 6pt; padding-left: 16pt; }
+li { margin-bottom: 2pt; }
+dl.faq dt { font-weight: 700; color: var(--green); margin-top: 7pt; break-after: avoid; }
+dl.faq dd { margin: 1pt 0 0 0; }
+</style></head><body>
+
+<div class="cover">
+  <div class="kicker">คู่มือการใช้งานสำหรับอาจารย์</div>
+  <h1>ตรวจสอบคุณสมบัติของฉัน</h1>
+  <div class="sub">ระบบตรวจสอบคุณสมบัติอาจารย์ คณะพลังงานและสิ่งแวดล้อม มหาวิทยาลัยพะเยา<br>
+  ตามประกาศ กมอ. เรื่องเกณฑ์มาตรฐานหลักสูตร พ.ศ. 2565 (ปริญญาตรี ข้อ 10.1 · บัณฑิตศึกษา ข้อ 9.3–9.4)</div>
+  <div class="url">เว็บไซต์: <b>https://seen-education-service.pages.dev/sfs_webapp</b><br>เว็บสำรอง: https://smalltee2.github.io/seen-faculty-screening/sfs_webapp.html</div>
+  <p style="margin-top:14pt">คู่มือนี้อธิบายวิธีเข้าสู่ระบบด้วยอีเมลมหาวิทยาลัย ดูผลคุณสมบัติและรายการผลงานของตนเอง
+  และเพิ่มผลงานที่ระบบยังไม่มี ทั้งบนคอมพิวเตอร์และมือถือ</p>
+  <div class="edition">ฉบับวันที่ 21 ธันวาคม 2569 · ภาพหน้าจอจากเว็บจริง ใช้ข้อมูลของ รศ.ดร.ธีรชัย อำนวยล้อเจริญ เป็นตัวอย่าง</div>
+</div>
+
+<section>
+<h2>1. เข้าสู่ระบบด้วยอีเมล</h2>
+<p class="lead">เปิดเว็บไซต์ แล้วเลือกเมนู <b>ตรวจสอบคุณสมบัติของฉัน</b> ไม่ต้องตั้งรหัสผ่าน</p>
+<figure style="width:100%"><div class="shot"><img src="file:///Users/tumamnuaylojaroen/Desktop/qualify_staff_seen/seen-faculty-screening/docs/manual/me/shots/login.png" alt="แบบฟอร์มเข้าสู่ระบบด้วยอีเมล"><span class="badge" style="left:61.57%;top:37.50%">1</span><span class="badge" style="left:61.57%;top:46.36%">2</span><span class="badge" style="left:61.57%;top:54.52%">3</span></div></figure><ol class="legend"><li><b>ใส่อีเมลมหาวิทยาลัย</b> · ต้องเป็นอีเมล @up.ac.th ที่ลงทะเบียนไว้กับคณะ</li><li><b>จำเครื่องนี้ไว้ 30 วัน</b> · ติ๊กเฉพาะเครื่องส่วนตัว ถ้าไม่ติ๊ก ระบบจำไว้ 12 ชั่วโมงหรือจนปิดเบราว์เซอร์</li><li><b>ส่งลิงก์เข้าสู่ระบบ</b> · ระบบส่งลิงก์ไปที่อีเมลของท่าน</li></ol>
+<h3>จากนั้น</h3>
+<ul>
+  <li>เปิดอีเมลแล้วคลิกลิงก์ จากนั้นกดปุ่ม <b>เข้าสู่ระบบ</b> ในหน้าเว็บที่เปิดขึ้น ลิงก์ใช้ได้ภายใน 24 ชั่วโมงและใช้ได้ครั้งเดียว</li>
+  <li>อีเมลอาจใช้เวลา 1–2 นาที ถ้าไม่พบให้ดูกล่อง Junk หรือ Spam</li>
+  <li>ขอลิงก์ได้ไม่เกิน 10 ครั้งต่อชั่วโมงต่ออีเมล</li>
+  <li>เปิดลิงก์บนเครื่องและเบราว์เซอร์เดียวกับที่จะใช้ดูผล ระบบจำการเข้าสู่ระบบไว้ในเบราว์เซอร์นั้น</li>
+</ul>
+</section>
+
+<section>
+<h2>2. ผลคุณสมบัติของฉัน</h2>
+<p class="lead">หลังเข้าสู่ระบบ หน้านี้แสดงเฉพาะข้อมูลของท่าน เลือกปีการศึกษาที่ต้องการดูได้จากเมนูด้านบนขวา</p>
+<figure style="width:100%"><div class="shot"><img src="file:///Users/tumamnuaylojaroen/Desktop/qualify_staff_seen/seen-faculty-screening/docs/manual/me/shots/me-top.png" alt="หน้าผลคุณสมบัติของอาจารย์"><span class="badge" style="left:25.28%;top:19.24%">1</span><span class="badge" style="left:87.69%;top:19.46%">2</span><span class="badge" style="left:26.18%;top:34.56%">3</span><span class="badge" style="left:25.28%;top:49.49%">4</span><span class="badge" style="left:86.47%;top:49.49%">5</span><span class="badge" style="left:59.74%;top:93.66%">6</span></div></figure><ol class="legend"><li><b>บัญชีที่เข้าสู่ระบบ</b> · อีเมลของท่าน</li><li><b>ออกจากระบบ</b> · กดทุกครั้งเมื่อใช้เครื่องสาธารณะ</li><li><b>ข้อมูลอาจารย์</b> · ตำแหน่งวิชาการ วุฒิสูงสุด ปีที่สำเร็จการศึกษา และโปรไฟล์ Google Scholar</li><li><b>ผลตามหน้าที่</b> · ทุกหน้าที่ของระดับปริญญาตรี โท และเอก พร้อมผล ผ่าน หรือ ไม่ผ่าน</li><li><b>ดาวน์โหลด CSV</b> · ผลตามหน้าที่เป็นไฟล์ที่เปิดด้วย Excel ได้</li><li><b>เหตุผล</b> · เกณฑ์ที่หน้าที่นั้นต้องการ และจำนวนผลงานที่ท่านมีในรอบ 5 ปี</li></ol>
+</section>
+
+<section>
+<h2>3. รายการผลงานที่นับ</h2>
+<p class="lead">อยู่ใต้ตารางผลตามหน้าที่ บอกว่าผลงานแต่ละเรื่องนับหรือไม่ และนับเป็นงานวิจัยหรือไม่</p>
+<figure style="width:100%"><div class="shot"><img src="file:///Users/tumamnuaylojaroen/Desktop/qualify_staff_seen/seen-faculty-screening/docs/manual/me/shots/me-works.png" alt="รายการผลงานที่นับของอาจารย์"><span class="badge" style="left:25.28%;top:12.35%">1</span><span class="badge" style="left:25.28%;top:17.71%">2</span><span class="badge" style="left:32.68%;top:17.71%">3</span><span class="badge" style="left:76.84%;top:24.43%">4</span><span class="badge" style="left:87.13%;top:24.43%">5</span></div></figure><ol class="legend"><li><b>ผลงานที่นับในรอบ 5 ปี</b> · จำนวนรายการและช่วงเดือนที่นับ</li><li><b>แสดงทุกปี</b> · ดูผลงานนอกรอบ 5 ปีด้วย (แสดงเป็นสีจาง)</li><li><b>ดาวน์โหลด CSV</b> · รายการผลงานเป็นไฟล์ที่เปิดด้วย Excel ได้</li><li><b>ประเภท</b> · วารสาร proceedings หรือโปสเตอร์ พร้อมแหล่งข้อมูลและลิงก์ DOI</li><li><b>นับ</b> · ใช่ = นับในการประเมิน ถ้าไม่นับ ช่องหมายเหตุบอกเหตุผล</li></ol>
+</section>
+
+<section>
+<h2>4. เพิ่มผลงานของฉัน</h2>
+<p class="lead">อยู่ท้ายหน้า ตรวจสอบคุณสมบัติของฉัน ใช้กับผลงานที่ระบบยังไม่มี</p>
+<figure style="width:92%"><div class="shot"><img src="file:///Users/tumamnuaylojaroen/Desktop/qualify_staff_seen/seen-faculty-screening/docs/manual/me/shots/me-add.png" alt="แบบฟอร์มเพิ่มผลงาน"><span class="badge" style="left:26.88%;top:15.36%">1</span><span class="badge" style="left:26.88%;top:27.63%">2</span><span class="badge" style="left:61.25%;top:27.63%">3</span><span class="badge" style="left:26.88%;top:62.24%">4</span><span class="badge" style="left:26.88%;top:80.17%">5</span><span class="badge" style="left:26.88%;top:92.84%">6</span></div></figure><ol class="legend"><li><b>เพิ่มผลงานของฉัน</b> · หัวข้อของแบบฟอร์ม</li><li><b>ปีที่ตีพิมพ์ (ค.ศ.)</b> · ช่องที่มีเครื่องหมาย * ต้องกรอก</li><li><b>ประเภทผลงาน</b> · วารสาร proceedings หรือโปสเตอร์/บทคัดย่อ</li><li><b>ชื่อวารสารหรืองานประชุม</b> · ใส่ปีที่/ฉบับที่/หน้า และ DOI หรือ URL ถ้ามี</li><li><b>เป็นงานวิจัยหรือไม่</b> · เลือก ใช่ หรือ ไม่ใช่ (เช่น บทความวิชาการหรือบทความปริทัศน์)</li><li><b>ส่งผลงานเพื่อรออนุมัติ</b> · ผลงานแสดงเป็น รออนุมัติ และยังไม่นับจนกว่าจะได้รับอนุมัติ</li></ol>
+<div class="note">ระบบไม่รับผลงานซ้ำ ถ้าชื่อเรื่องหรือ DOI ตรงกับผลงานที่มีอยู่แล้ว ·
+ถ้าส่งผิด กด <b>ถอน</b> ในรายการ ผลงานที่ฉันเพิ่ม ใต้แบบฟอร์ม</div>
+</section>
+
+<section>
+<h2>5. ใช้บนมือถือ</h2>
+<p class="lead">หน้าเดียวกันจัดใหม่ให้พอดีจอ เมนู ภาพรวม และ ของฉัน อยู่ที่แถบด้านล่าง</p>
+<div class="phones">
+  <figure class="phone"><div class="shot"><img src="file:///Users/tumamnuaylojaroen/Desktop/qualify_staff_seen/seen-faculty-screening/docs/manual/me/shots/phone-login.png" alt="1. เข้าสู่ระบบ"></div><figcaption>1. เข้าสู่ระบบ</figcaption></figure>
+  <figure class="phone"><div class="shot"><img src="file:///Users/tumamnuaylojaroen/Desktop/qualify_staff_seen/seen-faculty-screening/docs/manual/me/shots/phone-me.png" alt="2. สรุปผลของฉัน"></div><figcaption>2. สรุปผลของฉัน</figcaption></figure>
+  <figure class="phone"><div class="shot"><img src="file:///Users/tumamnuaylojaroen/Desktop/qualify_staff_seen/seen-faculty-screening/docs/manual/me/shots/phone-level.png" alt="3. แตะระดับเพื่อดูแต่ละหน้าที่"></div><figcaption>3. แตะระดับเพื่อดูแต่ละหน้าที่</figcaption></figure>
+  <figure class="phone"><div class="shot"><img src="file:///Users/tumamnuaylojaroen/Desktop/qualify_staff_seen/seen-faculty-screening/docs/manual/me/shots/phone-add.png" alt="4. ปุ่ม เพิ่มผลงาน"></div><figcaption>4. ปุ่ม เพิ่มผลงาน</figcaption></figure>
+</div>
+<ul>
+  <li><b>สรุปผล</b> ตัวเลขด้านบนคือ จำนวนหน้าที่ที่ผ่าน จำนวนผลงานที่นับ และจำนวนงานวิจัย</li>
+  <li><b>ระดับ ป.ตรี ป.โท ป.เอก</b> แตะแถวเพื่อดูผลของแต่ละหน้าที่</li>
+  <li><b>นับ / ไม่นับ / ทุกปี</b> ปุ่มเลือกรายการผลงานที่จะแสดง แตะผลงานเพื่อดูรายละเอียดและเหตุผลที่ไม่นับ</li>
+  <li><b>เพิ่มผลงาน</b> ปุ่มลอยมุมขวาล่าง เปิดแบบฟอร์มเดียวกับหัวข้อ 4</li>
+</ul>
+<div class="note">ขอลิงก์จากมือถือแล้วเปิดลิงก์ในอีเมลบนมือถือเครื่องเดียวกัน จะเข้าสู่ระบบในเบราว์เซอร์ของมือถือนั้น ·
+บน iPhone ถ้าเพิ่มเว็บไว้ที่หน้าจอโฮม (ไอคอน SEEN) ให้เปิดใช้ผ่าน Safari ตามปกติ
+ถ้าตอนเพิ่มมีสวิตช์ Open as Web App ให้ปิดไว้ ไม่เช่นนั้นจะต้องเข้าสู่ระบบแยกจาก Safari</div>
+</section>
+
+</body></html>

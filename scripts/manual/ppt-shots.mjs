@@ -205,6 +205,19 @@ try {
       await shot(`gl-tablet${tag}`, { ...pc, width: 900, height: 800, hash: 'overview', act: pre || null })
       await shot(`gl-pc-menu${tag}`, { ...pc, hash: 'lecturers', act: pre + click('.app-top-tools .hover-select-button') })
     }
+  } else if (SET === 'me') {
+    // The lecturer's PDF manual (scripts/manual/build-me-pdf.py → docs/manual/me/shots): computer and phone.
+    const click = (sel, text = '') => `(() => { const el = [...document.querySelectorAll(${JSON.stringify(sel)})].find((x) => x.textContent.includes(${JSON.stringify(text)})); el && el.click(); })()`
+    await shot('login', { hash: 'me', marks: [[1, 'input[type=email]'], [2, 'label', 'จำเครื่องนี้'], [3, 'button', 'ส่งลิงก์']] })
+    await shot('me-top', { hash: 'me', as: 'lecturer', marks: [[1, '.me-bar', 'เข้าสู่ระบบเป็น'], [2, 'button', 'ออกจากระบบ'], [3, '*', 'ตำแหน่งวิชาการ'], [4, 'h2', 'ผลตามหน้าที่'], [5, 'button', 'ดาวน์โหลด CSV'], [6, 'th', 'เหตุผล']] })
+    await shot('me-works', { hash: 'me', as: 'lecturer', scrollText: 'ผลงานที่นับ', marks: [[1, 'h2', 'ผลงานที่นับ'], [2, 'label', 'แสดงทุกปี'], [3, 'button', 'ดาวน์โหลด CSV'], [4, 'th', 'ประเภท'], [5, 'th', 'นับ']] })
+    await shot('me-add', { hash: 'me', as: 'lecturer', scrollTo: '.add-work', marks: [[1, 'h2', 'เพิ่มผลงานของฉัน'], [2, 'label', 'ปีที่ตีพิมพ์'], [3, 'label', 'ประเภทผลงาน'], [4, 'label', 'ชื่อวารสารหรืองานประชุม'], [5, '*', 'เป็นงานวิจัยหรือไม่'], [6, 'button', 'ส่งผลงานเพื่อรออนุมัติ']] })
+    const phone = { as: 'lecturer', width: 390, height: 844, scale: 2, mobile: true, hash: 'me' }
+    await shot('phone-login', { hash: 'me', width: 390, height: 844, scale: 2, mobile: true })
+    await shot('phone-me', phone)
+    await shot('phone-level', { ...phone, act: click('.mme-row', 'ป.เอก') })
+    await shot('phone-works', { ...phone, scrollTo: '.mme-chips' })
+    await shot('phone-add', { ...phone, act: click('.mme-fab') })
   } else if (SET === 'phone') {
     const phone = { as: 'lecturer', width: 390, height: 844, scale: 2, mobile: true, hash: 'me' }
     const click = (sel, text = '') => `(() => { const el = [...document.querySelectorAll(${JSON.stringify(sel)})].find((x) => x.textContent.includes(${JSON.stringify(text)})); el && el.click(); })()`
