@@ -3,6 +3,7 @@
 // The buttons are the site's own: ConfButtons (confDecide) and the approval table's "decide" call.
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { CONFERENCE_TAG } from '../conferences'
+import { FOUND_TYPE_TH, reviewYear } from '../workReview'
 import { api, errorText, sessionStore } from '../emailLogin'
 import { ConfButtons, LeafSpinner } from '../pages/AdminPage'
 import { STATUS_TH, TYPE_TH, type SubmissionStatus } from '../submissions'
@@ -11,7 +12,7 @@ import { Segmented, displayName } from '../ui'
 import type { InboxItem, InboxStatus } from './inboxItems'
 
 export type InboxShow = InboxStatus | 'all'
-export type InboxKind = 'all' | 'conference' | 'submission'
+export type InboxKind = 'all' | 'conference' | 'work' | 'submission'
 
 // List width in px, dragged by the divider and kept per browser.
 const LIST_WIDTH_KEY = 'seen-webapp-inbox-width'
@@ -27,7 +28,7 @@ function readListWidth(): number {
   }
 }
 
-const KIND_TH = { conference: 'งานประชุม', submission: 'ผลงานที่อาจารย์เพิ่มเอง' } as const
+const KIND_TH = { conference: 'งานประชุม', work: 'ผลงานที่ระบบจำแนกไม่ได้', submission: 'ผลงานที่อาจารย์เพิ่มเอง' } as const
 
 export function Inbox({
   items,
@@ -144,7 +145,7 @@ export function Inbox({
             ]}
           />
           <div className="chip-row" role="group" aria-label="ประเภทงาน">
-            {(['all', 'conference', 'submission'] as const).map((k) => (
+            {(['all', 'conference', 'work', 'submission'] as const).map((k) => (
               <button key={k} type="button" className="chip-btn" aria-pressed={kind === k} onClick={() => onKind(k)}>
                 {k === 'all' ? 'ทุกประเภท' : KIND_TH[k]}
               </button>
@@ -180,6 +181,8 @@ export function Inbox({
             </a>
             {selected.kind === 'conference' ? (
               <ConfDetail key={selected.id} item={selected} nameOf={nameOf} approvalKey={approvalKey} onChanged={onConfChanged} />
+            ) : selected.kind === 'work' ? (
+              <WorkDetail key={selected.id} item={selected} nameOf={nameOf} approvalKey={approvalKey} onChanged={onConfChanged} />
             ) : (
               <SubDetail key={selected.id} item={selected} nameOf={nameOf} approvalKey={approvalKey} onChanged={onSubChanged} />
             )}
@@ -196,6 +199,11 @@ export function Inbox({
 
 function subLine(i: InboxItem, nameOf: (k: string) => string): string {
   if (i.kind === 'submission') return `${nameOf(i.sub.nameEn)} · ${TYPE_TH[i.sub.type]} · ${i.sub.year}`
+  if (i.kind === 'work') {
+    const c = i.pubs[0].review?.check
+    const people = [...new Set(i.pubs.map((p) => nameOf(p.key)))].join(', ')
+    return `${people} · ${c ? `AI: ${FOUND_TYPE_TH[c.foundType]}` : 'AI ยังไม่ได้ตรวจ'} · ปี ${reviewYear(i.pubs[0]) ?? '—'}`
+  }
   const ps = i.group.pubs
   const works = new Set(ps.map((p) => p.titleNorm)).size
   const people = [...new Set(ps.map((p) => p.key))]
@@ -207,6 +215,11 @@ function StatusPill({ item }: { item: InboxItem }) {
   if (item.kind === 'submission') {
     const s = item.sub.status
     return <span className={`pill pill-${s === 'approved' ? 'ok' : s === 'rejected' ? 'no' : 'wait'}`}>{STATUS_TH[s]}</span>
+  }
+  if (item.kind === 'work') {
+    const d = item.pubs[0].review?.decision
+    if (d) return <span className={`pill pill-${d === 'count' ? 'ok' : 'no'}`}>{d === 'count' ? 'นับ' : 'ไม่นับ'}</span>
+    return <span className="pill pill-wait">รอตัดสิน</span>
   }
   const m = item.group.match
   if (item.status === 'decided') return <span className={`pill pill-${m.verdict === 'count' ? 'ok' : 'no'}`}>{m.verdict === 'count' ? 'นับ' : 'ไม่นับ'}</span>
@@ -283,6 +296,126 @@ function ConfDetail({ item, nameOf, approvalKey, onChanged }: { item: Extract<In
           </li>
         ))}
       </ul>
+    </article>
+  )
+}
+
+const ROLE_TH = { organiser: 'จัด', co_organiser: 'ร่วมจัด', none: 'ไม่มีสมาคม', unknown: 'ไม่ชัดเจน' } as const
+const FIELD_TH = { yes: 'เกี่ยวข้อง', no: 'ไม่เกี่ยวข้อง', unknown: 'ไม่แน่ใจ' } as const
+
+/** A work the classifier could not settle: what the rules saw, what the AI found, and นับ/ไม่นับ.
+ *  The decision is saved like a conference decision (confDecide) under the key "work:<title>". */
+function WorkDetail({ item, nameOf, approvalKey, onChanged }: { item: Extract<InboxItem, { kind: 'work' }>; nameOf: (k: string) => string; approvalKey?: string; onChanged: () => unknown }) {
+  const p = item.pubs[0]
+  const r = p.review!
+  const c = r.check
+  const conf = c && (c.foundType === 'proceeding' || c.foundType === 'poster')
+  return (
+    <article className="detail">
+      <header className="detail-head">
+        <p className="detail-kind">
+          <span className="kind-dot kind-work" aria-hidden="true" /> ผลงานที่ระบบจำแนกไม่ได้ · <StatusPill item={item} />
+        </p>
+        <h2>{item.title}</h2>
+        <p className="muted small">
+          {[...new Set(item.pubs.map((x) => x.key))].map((k, i) => (
+            <span key={k}>
+              {i > 0 && ', '}
+              <a href={`#/person/${encodeURIComponent(k)}`}>{nameOf(k)}</a>
+            </span>
+          ))}
+        </p>
+      </header>
+
+      <div className="detail-actions" role="group" aria-label="ตัดสินผลงาน">
+        <ConfButtons ckey={r.key} name={item.title} decided={!!r.decision} approvalKey={approvalKey} onChanged={onChanged} />
+      </div>
+
+      <dl className="detail-facts">
+        <div>
+          <dt>ข้อมูลจากแหล่งข้อมูล</dt>
+          <dd>
+            {p.venue || 'ไม่มีชื่อแหล่งตีพิมพ์'} · ปี {p.year ?? '—'} · {p.sources.join(', ')}
+          </dd>
+        </div>
+        <div>
+          <dt>เหตุที่ต้องตรวจ</dt>
+          <dd>{p.typeReason}</dd>
+        </div>
+        {r.decision ? (
+          <div>
+            <dt>ตัดสินโดย</dt>
+            <dd>
+              {r.decidedBy || 'ผู้ดูแล'}
+              {r.decidedAt ? ` (${r.decidedAt.slice(0, 10)})` : ''}
+            </dd>
+          </div>
+        ) : null}
+        {c ? (
+          <>
+            <div>
+              <dt>AI พบว่าเป็น</dt>
+              <dd>
+                {FOUND_TYPE_TH[c.foundType]} · ความมั่นใจ {c.confidence}
+              </dd>
+            </div>
+            <div>
+              <dt>ตีพิมพ์ใน</dt>
+              <dd>
+                {c.venue || '—'} · ปี {c.year ?? '—'}
+              </dd>
+            </div>
+            {conf && (
+              <>
+                <div>
+                  <dt>ผู้จัด</dt>
+                  <dd>{c.organiser || '—'}</dd>
+                </div>
+                <div>
+                  <dt>สมาคม</dt>
+                  <dd>{c.association ? `${c.association} (${ROLE_TH[c.associationRole]})` : ROLE_TH[c.associationRole]}</dd>
+                </div>
+                <div>
+                  <dt>สาขา</dt>
+                  <dd>
+                    {c.field || '—'} ({FIELD_TH[c.relatedField]})
+                  </dd>
+                </div>
+              </>
+            )}
+            {c.note && (
+              <div>
+                <dt>หมายเหตุ</dt>
+                <dd>{c.note}</dd>
+              </div>
+            )}
+            <div>
+              <dt>ตรวจโดย</dt>
+              <dd>
+                AI ({c.checkedAt.slice(0, 10)})
+              </dd>
+            </div>
+            {c.evidenceUrl && (
+              <div>
+                <dt>หลักฐาน</dt>
+                <dd>
+                  <a href={c.evidenceUrl} target="_blank" rel="noreferrer">
+                    เปิดหลักฐาน ↗
+                  </a>
+                </dd>
+              </div>
+            )}
+          </>
+        ) : (
+          <div>
+            <dt>ผลตรวจ AI</dt>
+            <dd>ยังไม่ได้ตรวจ (ตรวจทุกเช้า วันละไม่เกิน 10 รายการ)</dd>
+          </div>
+        )}
+      </dl>
+      <p className="muted small">
+        กด นับ เมื่อเป็นบทความวารสาร หรือบทความในรายงานการประชุมที่เข้าเกณฑ์ ระบบจะนับตามประเภทที่ AI พบ{conf ? ' และถือว่างานประชุมผ่านเกณฑ์สมาคมแล้ว' : ''}
+      </p>
     </article>
   )
 }

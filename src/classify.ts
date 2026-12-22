@@ -3,7 +3,8 @@
 // apply overrides.csv. Anything decided on weak evidence is marked uncertain
 // and goes to the review queue instead of being guessed.
 import { buildConferenceIndex, matchConference } from './conferences'
-import type { ConferenceEntry, CrossrefEntry, Override, Pub, PubType, RawPub } from './types'
+import { NO_VENUE_REASON, applyReview, needsReview, workKey } from './workReview'
+import type { ConferenceEntry, CrossrefEntry, Override, Pub, PubType, RawPub, WorkCheck } from './types'
 
 /** Lowercase, Unicode-normalise, and strip punctuation and whitespace. */
 export function normalizeTitle(title: string): string {
@@ -83,7 +84,7 @@ function volumeOrPages(v: string): boolean {
 export function classifyType(title: string, venue: string): TypeResult {
   const v = stripYear(venue)
   const both = joinThai(`${title} ${venue}`)
-  if (!v) return { type: 'exclude', reason: 'ไม่มีชื่อแหล่งตีพิมพ์ (no venue)', uncertain: false }
+  if (!v) return { type: 'exclude', reason: NO_VENUE_REASON, uncertain: false }
   if (ERRATUM.test(joinThai(title).trim())) return { type: 'exclude', reason: 'คำแก้ไข/ถอนบทความ (erratum)', uncertain: false }
   if (PREPRINT.test(both) || PREPRINT_VENUE.test(v)) return { type: 'exclude', reason: 'ฉบับก่อนตีพิมพ์ (preprint)', uncertain: false }
   if (PATENT.test(v)) return { type: 'exclude', reason: 'สิทธิบัตร (patent)', uncertain: false }
@@ -299,12 +300,13 @@ export function pubMonthOf(members: RawPub[], crossref?: Pick<CrossrefEntry, 'pu
   return first(members.map((m) => m.biblio?.date)) || monthOfDate(crossref?.published) || first(members.map((m) => m.pubDate)) || monthOfDate(crossref?.publishedOnline)
 }
 
-export function preparePubs(rows: RawPub[], overrides: Override[], conferences: ConferenceEntry[] = [], crossref: CrossrefEntry[] = []): Pub[] {
-  return hideMatchedErrata(preparePubsAll(rows, overrides, conferences, crossref))
+export function preparePubs(rows: RawPub[], overrides: Override[], conferences: ConferenceEntry[] = [], crossref: CrossrefEntry[] = [], workChecks: WorkCheck[] = []): Pub[] {
+  return hideMatchedErrata(preparePubsAll(rows, overrides, conferences, crossref, workChecks))
 }
 
-function preparePubsAll(rows: RawPub[], overrides: Override[], conferences: ConferenceEntry[], crossref: CrossrefEntry[]): Pub[] {
+function preparePubsAll(rows: RawPub[], overrides: Override[], conferences: ConferenceEntry[], crossref: CrossrefEntry[], workChecks: WorkCheck[]): Pub[] {
   const confIdx = buildConferenceIndex(conferences)
+  const checkIdx = new Map(workChecks.map((c) => [c.key, c]))
   const crByDoi = new Map(crossref.map((c) => [normDoi(c.doi), c]))
   const byKey = new Map(overrides.map((o) => [overrideKey(o.key, o.titleNormalized), o]))
   return dedupe(rows).map(({ row, duplicates, members }) => {
@@ -346,6 +348,7 @@ function preparePubsAll(rows: RawPub[], overrides: Override[], conferences: Conf
       Object.assign(pub, { isResearch: o.isResearch, researchReason: 'แก้ไขด้วยมือ (override)', researchUncertain: false })
     if (o?.ownDegree !== null && o?.ownDegree !== undefined) pub.ownDegree = o.ownDegree
     if (pub.type === 'proceeding' || pub.type === 'poster') pub.conference = matchConference(pub, confIdx)
+    if (needsReview(pub)) applyReview(pub, checkIdx.get(workKey(titleNorm)) ?? null, confIdx.get(workKey(titleNorm)) ?? null)
     return pub
   })
 }

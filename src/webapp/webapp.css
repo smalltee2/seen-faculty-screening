@@ -92,6 +92,7 @@ body { background: var(--bg); }
 .kind-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .kind-conference { background: var(--c-proceeding); }
 .kind-submission { background: var(--c-journal); }
+.kind-work { background: var(--c-poster); }
 .pill { padding: 1px 8px; border-radius: 999px; font: 600 0.72rem/1.6 var(--font-body); white-space: nowrap; }
 .pill-wait { background: var(--rev-bg); color: var(--rev); }
 .pill-ok { background: var(--met-bg); color: var(--met); }

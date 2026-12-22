@@ -97,6 +97,8 @@ export interface DataBundle {
   scopusJournals?: { issn: string; name: string }[]
   /** Conference register (data/conferences.csv); see src/conferences.ts. */
   conferences?: ConferenceEntry[]
+  /** AI checks of works the classifier could not settle (data/work_checks.csv); see src/workReview.ts. */
+  workChecks?: WorkCheck[]
   /** data/rules.json → conferenceScreening: 'on' applies the register to the counts; 'off' only shows it. */
   conferenceScreening?: 'on' | 'off'
   /** Admin-form works cancelled at build time, as "name_en|title_norm" (data/form_cancels.tsv). */
@@ -136,6 +138,28 @@ export interface CrossrefEntry {
   /** Print/issue date "YYYY-MM-DD" or "YYYY-MM" (or "YYYY"); '' when Crossref has none. */
   published: string
   publishedOnline: string
+}
+
+/** One row of data/work_checks.csv: what the AI found about a work the classifier could not settle
+ *  (scripts/screen-works.ts). `key` is `work:<normalised title>`, the key the admin decision uses. */
+export interface WorkCheck {
+  key: string
+  title: string
+  /** What the work is, as found. */
+  foundType: 'journal' | 'proceeding' | 'poster' | 'thesis' | 'book' | 'report' | 'other' | 'not_found'
+  venue: string
+  year: number | null
+  /** Conference details when foundType is proceeding or poster ('' / 'unknown' otherwise). */
+  organiser: string
+  association: string
+  associationRole: ConferenceEntry['associationRole']
+  field: string
+  relatedField: ConferenceEntry['relatedField']
+  confidence: ConferenceEntry['confidence']
+  evidenceUrl: string
+  note: string
+  checkedAt: string
+  checkedBy: string
 }
 
 /** One row of data/conferences.csv. `key` is `venue:<normalised name>` or `work:<normalised title>`. */
@@ -206,6 +230,9 @@ export interface Pub extends RawPub {
   override: Override | null
   /** Conference screening result; only set for proceedings. */
   conference?: import('./conferences').ConferenceMatch
+  /** Set when the classifier could not settle the work (src/workReview.ts): the AI check and the
+   *  admin decision that let it count (Tum, 2026-12-22, option A). */
+  review?: import('./workReview').WorkReview
 }
 
 /** One row that came into a data source recently (scripts/new-works.mjs). */

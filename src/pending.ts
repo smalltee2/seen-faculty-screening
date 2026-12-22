@@ -16,7 +16,8 @@ const VERDICT_ORDER: Record<string, number> = { pending: 0, no_count: 1, count: 
 export function conferenceGroups(pubs: Pub[], pendingPubs: Pub[], minYear: number): ConfGroup[] {
   const groups = new Map<string, ConfGroup>()
   const add = (p: Pub, isPending: boolean) => {
-    if ((p.type !== 'proceeding' && p.type !== 'poster') || !p.conference) return
+    // A work under review (src/workReview.ts) is decided in its own inbox item, not as a conference.
+    if ((p.type !== 'proceeding' && p.type !== 'poster') || !p.conference || p.review) return
     if ((p.year ?? 0) < minYear) return
     const g = groups.get(p.conference.key) ?? { match: p.conference, pubs: [], pending: 0 }
     g.pubs.push(p)

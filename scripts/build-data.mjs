@@ -14,6 +14,7 @@ const CONFIG = {
   publications: join(ROOT, 'data/publications.tsv'),
   overrides: join(ROOT, 'data/overrides.csv'),
   conferences: join(ROOT, 'data/conferences.csv'),
+  workChecks: join(ROOT, 'data/work_checks.csv'),
   rules: join(ROOT, 'data/rules.json'),
   out: join(ROOT, 'src/generated/data.json'),
   ranks: ['อาจารย์', 'ผศ.', 'รศ.', 'ศ.'],
@@ -101,6 +102,30 @@ const conferences = existsSync(CONFIG.conferences)
 {
   const dup = conferences.map((c) => c.key).filter((k, i, a) => a.indexOf(k) !== i)
   if (dup.length) fail(`conferences.csv: duplicate key(s) ${[...new Set(dup)].join(', ')}`)
+}
+// AI checks of works the classifier could not settle (optional): see src/workReview.ts and scripts/screen-works.ts.
+const WORK_COLS = ['key', 'title', 'found_type', 'venue', 'year', 'organiser', 'association', 'association_role', 'field', 'related_field', 'confidence', 'evidence_url', 'note', 'checked_at', 'checked_by']
+const FOUND_TYPES = ['journal', 'proceeding', 'poster', 'thesis', 'book', 'report', 'other', 'not_found']
+const workChecks = existsSync(CONFIG.workChecks)
+  ? toRecords(parseCsv(read(CONFIG.workChecks)), WORK_COLS, 'work_checks.csv').map((c) => {
+      const at = `work_checks.csv line ${c._line}`
+      if (!/^work:./.test(c.key)) fail(`${at}: key "${c.key}" must start with work:`)
+      if (!FOUND_TYPES.includes(c.found_type)) fail(`${at}: found_type "${c.found_type}"`)
+      if (!['organiser', 'co_organiser', 'none', 'unknown'].includes(c.association_role)) fail(`${at}: association_role "${c.association_role}"`)
+      if (!['yes', 'no', 'unknown'].includes(c.related_field)) fail(`${at}: related_field "${c.related_field}"`)
+      if (!['high', 'medium', 'low'].includes(c.confidence)) fail(`${at}: confidence "${c.confidence}"`)
+      const year = c.year ? Number(c.year) : null
+      if (year !== null && (!Number.isInteger(year) || year < 1900 || year > 2100)) fail(`${at}: year "${c.year}"`)
+      return {
+        key: c.key, title: c.title, foundType: c.found_type, venue: c.venue, year, organiser: c.organiser, association: c.association,
+        associationRole: c.association_role, field: c.field, relatedField: c.related_field, confidence: c.confidence, evidenceUrl: c.evidence_url,
+        note: c.note, checkedAt: c.checked_at, checkedBy: c.checked_by,
+      }
+    })
+  : []
+{
+  const dup = workChecks.map((c) => c.key).filter((k, i, a) => a.indexOf(k) !== i)
+  if (dup.length) fail(`work_checks.csv: duplicate key(s) ${[...new Set(dup)].join(', ')}`)
 }
 const rules = existsSync(CONFIG.rules) ? JSON.parse(read(CONFIG.rules)) : {}
 const conferenceScreening = rules.conferenceScreening === 'on' ? 'on' : 'off'
@@ -302,6 +327,6 @@ function freshness() {
 mkdirSync(dirname(CONFIG.out), { recursive: true })
 writeFileSync(
   CONFIG.out,
-  JSON.stringify({ builtAt: new Date().toISOString(), freshness: freshness(), newWorks: newWorks(ROOT), sources: publicSources(), faculty, publications, overrides, tci, scopusJournals, conferences, conferenceScreening, formCancelled: [...formCancelled], crossref, programmes, quartiles }, null, 1),
+  JSON.stringify({ builtAt: new Date().toISOString(), freshness: freshness(), newWorks: newWorks(ROOT), sources: publicSources(), faculty, publications, overrides, tci, scopusJournals, conferences, workChecks, conferenceScreening, formCancelled: [...formCancelled], crossref, programmes, quartiles }, null, 1),
 )
-log(`${faculty.length} lecturers, ${publications.length} publication rows, ${overrides.length} overrides, ${tci.length} TCI journals, ${scopusJournals.length} Scopus journals, ${conferences.length} conferences (screening ${conferenceScreening}), ${crossref.length} Crossref records (${biblioOverrides.length} hand overrides), ${programmes.length} programmes, ${quartiles.length} journal-year quartiles -> src/generated/data.json`)
+log(`${faculty.length} lecturers, ${publications.length} publication rows, ${overrides.length} overrides, ${tci.length} TCI journals, ${scopusJournals.length} Scopus journals, ${conferences.length} conferences (screening ${conferenceScreening}), ${workChecks.length} work checks, ${crossref.length} Crossref records (${biblioOverrides.length} hand overrides), ${programmes.length} programmes, ${quartiles.length} journal-year quartiles -> src/generated/data.json`)

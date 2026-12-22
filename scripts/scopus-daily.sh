@@ -61,6 +61,10 @@ if command -v claude >/dev/null 2>&1; then
   if node scripts/build-data.mjs >/dev/null 2>&1; then
     node_modules/.bin/tsx scripts/screen-conferences.ts --limit 10 2>&1 | while IFS= read -r l; do log "$l"; done
     log "conference screening exit status ${pipestatus[1]}"
+    # Works the rules cannot settle (unrecognised venue, no venue, no year) get an AI check before
+    # an admin decides them (Tum, 2026-12-22); see scripts/screen-works.ts.
+    node_modules/.bin/tsx scripts/screen-works.ts --limit 10 2>&1 | while IFS= read -r l; do log "$l"; done
+    log "work screening exit status ${pipestatus[1]}"
   else
     log "WARNING: build-data failed; conference screening skipped this run"
   fi
@@ -73,7 +77,7 @@ fi
 # conference screening first (the Scopus rows alone may be fine) and try once more.
 if ! node scripts/build-data.mjs >/dev/null 2>&1; then
   log "WARNING: build-data fails with this run's data; dropping the conference screening changes"
-  git checkout -q -- data/conferences.csv
+  git checkout -q -- data/conferences.csv data/work_checks.csv
   if ! node scripts/build-data.mjs >/dev/null 2>&1; then
     log "ERROR: build-data still fails with the new Scopus data; nothing pushed"
     node scripts/build-data.mjs 2>&1 | tail -5 | while IFS= read -r l; do log "$l"; done
@@ -82,7 +86,7 @@ if ! node scripts/build-data.mjs >/dev/null 2>&1; then
   fi
 fi
 
-git add data/scopus.tsv data/scopus_journals.csv data/scopus_quartiles.csv data/conferences.csv
+git add data/scopus.tsv data/scopus_journals.csv data/scopus_quartiles.csv data/conferences.csv data/work_checks.csv
 # data/status/scopus.txt is written only when Scopus answered (fetch-sources.mjs); it changes every
 # successful day, so the site and the stale-data e-mail alert know this job is alive.
 [[ -f data/status/scopus.txt ]] && git add data/status/scopus.txt
