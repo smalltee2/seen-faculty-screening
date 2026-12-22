@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import raw from './generated/data.json'
 import { preparePubs } from './classify'
+import { TCI } from './tciIndex'
 import { demoNoticeOn, demoPubs } from './demoNotice' // DEMO-NOTICE
 import type { ConferenceEntry, DataBundle, RawPub } from './types'
 import { fetchLiveManual } from './liveManual'
@@ -15,7 +16,7 @@ import { fetchNotices, type Notice } from './notify'
 
 const data = raw as unknown as DataBundle
 const bundledRows = data.publications.filter((p) => data.faculty.some((f) => f.nameEn === p.key))
-const makePubs = (bundled: RawPub[], extra: RawPub[], conferences: ConferenceEntry[]) => preparePubs([...bundled, ...extra], data.overrides, conferences, data.crossref ?? [], data.workChecks ?? [])
+const makePubs = (bundled: RawPub[], extra: RawPub[], conferences: ConferenceEntry[]) => preparePubs([...bundled, ...extra], data.overrides, conferences, data.crossref ?? [], data.workChecks ?? [], TCI)
 
 /** `extraConfItems` lets the prototype try decisions locally without saving them. */
 const NONE: ConfDecisionItem[] = [] // one array, so the memo below is not recomputed on every render

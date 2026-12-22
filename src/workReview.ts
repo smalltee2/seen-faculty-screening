@@ -7,6 +7,7 @@
 // The AI result is data/work_checks.csv (scripts/screen-works.ts). The admin decision is stored
 // with the conference decisions (backend confDecide/confList) under the key `work:<title>`, so it
 // reaches the site at once and the hourly job writes it into data/conferences.csv.
+import { inScopusJournal, matchTci, normName, tierInYear, venueName, type TciIndex } from './tci'
 import type { ConferenceEntry, Pub, WorkCheck } from './types'
 
 export interface WorkReview {
@@ -15,6 +16,14 @@ export interface WorkReview {
   decision: 'count' | 'no_count' | ''
   decidedBy: string
   decidedAt: string
+  /** Counted without an admin: the AI found a journal article in a journal listed in Scopus or
+   *  TCI กลุ่ม 1–2 (Tum, 2026-12-22). The list it was found in, e.g. "Scopus" or "TCI 1". */
+  auto?: string
+  /** The venue and year the sources gave, before a decision replaced them. */
+  sourceVenue: string
+  sourceYear: number | null
+  /** The same work already settled for another lecturer (src/workReview.ts settleReviews). */
+  sameWork?: { key: string; title: string; venue: string; year: number | null }
 }
 
 /** The reason classify.ts gives a row without a venue. */
@@ -45,12 +54,26 @@ export function needsReview(pub: Pick<Pub, 'type' | 'typeUncertain' | 'typeReaso
   return pub.type === 'unknown' || pub.typeUncertain || noVenue || pub.year === null
 }
 
+/** The list a journal is in: "Scopus", "TCI 1" or "TCI 2" (กลุ่ม in the year published), else ''.
+ *  The AI writes names such as "Advances in Meteorology (Wiley/Hindawi)" or "Journal X, University Y",
+ *  so the name is also tried without what follows the first comma or bracket. */
+export function listedJournal(venue: string, year: number | null, idx: TciIndex): string {
+  const names = [...new Set([venue, venue.split(',')[0], venue.split(/\s[(（]/)[0]].map((v) => v.trim()).filter(Boolean))]
+  for (const v of names) if (inScopusJournal({ venue: v, issn: '' }, idx)) return 'Scopus'
+  for (const v of names) {
+    const m = matchTci({ venue: v, issn: '' }, idx)
+    const tier = m ? tierInYear(m.j, year) : ''
+    if (tier === '1' || tier === '2') return `TCI ${tier}`
+  }
+  return ''
+}
+
 /** Attaches the review to an unsettled work and applies the admin decision. Called by preparePubs
  *  after overrides. `entry` is the register row under the work key (decisions applied). */
 export function applyReview(pub: Pub, check: WorkCheck | null, entry: ConferenceEntry | null): void {
   const key = workKey(pub.titleNorm)
   const decision = entry?.decision ?? ''
-  pub.review = { key, check, decision, decidedBy: entry?.decidedBy ?? '', decidedAt: entry?.decidedAt ?? '' }
+  pub.review = { key, check, decision, decidedBy: entry?.decidedBy ?? '', decidedAt: entry?.decidedAt ?? '', sourceVenue: pub.venue, sourceYear: pub.year }
   if (decision === 'count') {
     // The type the AI found, else the rules' own guess when it is countable; a work no one could
     // place counts as a journal article only because an admin said it counts.
@@ -59,6 +82,7 @@ export function applyReview(pub: Pub, check: WorkCheck | null, entry: Conference
     pub.typeUncertain = false
     pub.typeReason = `ผู้ดูแลยืนยันให้นับ${check ? ` (AI พบว่าเป็น${FOUND_TYPE_TH[check.foundType]})` : ''}`
     if (pub.year === null && check?.year) pub.year = check.year
+    if (type === 'journal' && check?.foundType === 'journal' && check.venue) pub.venue = check.venue // for the Scopus/TCI tag
     if (type === 'proceeding' || type === 'poster')
       pub.conference = { entry, key, verdict: 'count', reason: 'ผู้ดูแลยืนยันให้นับผลงานนี้', by: 'admin' }
     else delete pub.conference
@@ -69,6 +93,60 @@ export function applyReview(pub: Pub, check: WorkCheck | null, entry: Conference
     delete pub.conference
   } else {
     pub.typeReason = `${pub.typeReason} — ${check ? 'AI ตรวจแล้ว ' : ''}รอผู้ดูแลตัดสิน`
+  }
+}
+
+/** Title for spotting the same work under another spelling: no tone or vowel marks (Scholar drops
+ *  some in Thai titles) and no leading "Research Article" that Scholar copies from the PDF. */
+const looseTitle = (titleNorm: string) => titleNorm.replace(/\p{M}/gu, '').replace(/^researcharticle/, '')
+export function sameTitle(a: string, b: string): boolean {
+  const x = looseTitle(a)
+  const y = looseTitle(b)
+  if (x.length < 40 || y.length < 40) return x === y
+  return x.slice(0, 40) === y.slice(0, 40) || x.includes(y) || y.includes(x)
+}
+
+/** Second pass over all works, after applyReview (classify.ts preparePubs):
+ *  - a work under review that is another record of a work the same lecturer already has (Scholar
+ *    keeps variant citations such as "PM2. 5" and "PM2.5", or a title with the journal pasted on)
+ *    is a duplicate: not counted and taken out of the review;
+ *  - one that another lecturer already has settled is left for the admin, with that record shown;
+ *  - otherwise, with no admin decision, an AI-found journal article (with a year, not on low
+ *    confidence) in a journal listed in Scopus or TCI กลุ่ม 1–2 counts on its own (Tum, 2026-12-22).
+ *    A row whose title is only the journal's name is not a work and is left for the admin. */
+export function settleReviews(pubs: Pub[], idx?: TciIndex): void {
+  const settled = pubs.filter((p) => !p.review && COUNTABLE.has(p.type))
+  for (const p of pubs) {
+    const r = p.review
+    if (!r) continue
+    const same = settled.filter((q) => sameTitle(q.titleNorm, p.titleNorm))
+    const mine = same.find((q) => q.key === p.key)
+    if (mine) {
+      delete p.review
+      delete p.conference
+      p.type = 'exclude'
+      p.typeUncertain = false
+      p.typeReason = `ซ้ำกับผลงานที่มีอยู่แล้ว: ${mine.title}`
+      continue
+    }
+    if (same.length) {
+      const q = same[0]
+      r.sameWork = { key: q.key, title: q.title, venue: q.venue, year: q.year }
+      continue
+    }
+    const c = r.check
+    const year = p.year ?? c?.year ?? null
+    if (r.decision || !idx || !c || c.foundType !== 'journal' || year === null || c.confidence === 'low') continue
+    if (normName(p.title) === normName(venueName(c.venue)) || normName(p.title) === normName(c.venue.split(/\s[(（,]/)[0])) continue
+    const auto = listedJournal(c.venue, year, idx)
+    if (!auto) continue
+    r.auto = auto
+    p.type = 'journal'
+    p.typeUncertain = false
+    p.typeReason = `นับอัตโนมัติ: AI พบเป็นบทความใน ${c.venue} ซึ่งอยู่ใน ${auto}`
+    p.year = year
+    p.venue = c.venue
+    delete p.conference
   }
 }
 

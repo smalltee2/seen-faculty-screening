@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { preparePubs } from './classify'
 import { conferenceGroups } from './pending'
 import { evaluatePub, type Settings } from './rules'
-import type { ConferenceEntry, Faculty, Override, RawPub, WorkCheck } from './types'
+import { buildTciIndex } from './tci'
+import type { ConferenceEntry, Faculty, Override, RawPub, TciJournal, WorkCheck } from './types'
 import { workItems } from './webapp/inboxItems'
 import { reviewQueue as queue } from './workReview'
 
@@ -93,5 +94,76 @@ describe('works the classifier cannot settle (option A, 2026-12-22)', () => {
     const q = queue(ps, new Set(), 2021)
     expect(q.map((t) => t.pubs[0].title)).toEqual([thai.title, 'Undated'])
     expect(queue(ps, new Set([q[0].key]), 2021)).toHaveLength(1)
+  })
+})
+
+describe('AI-found journals listed in Scopus or TCI count on their own (2026-12-22)', () => {
+  const idx = buildTciIndex(
+    [{ nameEng: 'Golden Teak Science and Technology Journal', nameLocal: '', abbrev: '', issn: '', eissn: '', tier: '2' } as unknown as TciJournal],
+    [{ issn: '1234-5678', name: 'Heliyon' }],
+  )
+  const r = row('Unplaced study', 'University of Phayao', 2024)
+  const key = `work:${preparePubs([r], [])[0].titleNorm}`
+
+  it('a Scopus journal counts without an admin', () => {
+    const [p] = preparePubs([r], [], [], [], [check(key, { foundType: 'journal', venue: 'Heliyon', year: 2024, confidence: 'medium' })], idx)
+    expect(p.review?.auto).toBe('Scopus')
+    expect(p.venue).toBe('Heliyon')
+    expect(p.review?.sourceVenue).toBe('University of Phayao')
+    expect(evaluatePub(p, P, S).eligible).toBe('yes')
+    expect(workItems([p], 2021)[0].status).toBe('decided')
+  })
+
+  it('a TCI กลุ่ม 2 journal named with its publisher after a comma counts', () => {
+    const [p] = preparePubs([r], [], [], [], [check(key, { foundType: 'journal', venue: 'The Golden Teak: Science and Technology Journal (GTSJ), Kamphaeng Phet Rajabhat University', year: 2026 })], idx)
+    expect(p.review?.auto).toBe('TCI 2')
+  })
+
+  it('not on low confidence, not outside the lists, and ไม่นับ still wins', () => {
+    const low = preparePubs([r], [], [], [], [check(key, { foundType: 'journal', venue: 'Heliyon', confidence: 'low' })], idx)[0]
+    expect(low.review?.auto).toBeUndefined()
+    const other = preparePubs([r], [], [], [], [check(key, { foundType: 'journal', venue: 'Some Local Bulletin' })], idx)[0]
+    expect(evaluatePub(other, P, S).eligible).toBe('no')
+    const no = preparePubs([r], [], [decision(key, 'no_count')], [], [check(key, { foundType: 'journal', venue: 'Heliyon' })], idx)[0]
+    expect(no.review?.auto).toBeUndefined()
+    expect(evaluatePub(no, P, S).eligible).toBe('no')
+  })
+})
+
+describe('duplicates of works already on record (2026-12-22)', () => {
+  const idx = buildTciIndex([], [{ issn: '1', name: 'Epigenomes' }])
+  const good = { ...row('Pathogenesis of PM2.5-Related Disorders in Different Age Groups: Children, Adults, and the Elderly', 'Epigenomes 8 (2), 13, 2024', 2024) }
+  const variant = row('Pathogenesis of PM2. 5-related disorders in different age groups: children, adults, and the elderly. Epigenomes 8 (2): 13', '', 2024)
+  const vkey = `work:${preparePubs([variant], [])[0].titleNorm}`
+  const ai = check(vkey, { foundType: 'journal', venue: 'Epigenomes', year: 2024 })
+
+  it('a variant record of the same lecturer is a duplicate, not counted twice and not reviewed', () => {
+    const ps = preparePubs([good, variant], [], [], [], [ai], idx)
+    const v = ps.find((p) => p.title === variant.title)!
+    expect(v.review).toBeUndefined()
+    expect(v.type).toBe('exclude')
+    expect(v.typeReason).toContain('ซ้ำกับผลงานที่มีอยู่แล้ว')
+    expect(ps.filter((p) => evaluatePub(p, P, S).eligible === 'yes')).toHaveLength(1)
+  })
+
+  it('the same work under another lecturer is left for the admin with that record shown', () => {
+    const ps = preparePubs([{ ...good, key: 'B' }, variant], [], [], [], [ai], idx)
+    const v = ps.find((p) => p.title === variant.title)!
+    expect(v.review?.sameWork?.key).toBe('B')
+    expect(v.review?.auto).toBeUndefined()
+  })
+
+  it('Thai titles match without the marks Scholar drops', () => {
+    const tci = row('การศึกษาศักยภาพชีวมวลสำหรับผลิตกระแสไฟฟ้า อำเภอแม่เมาะ จังหวัดลำปาง', 'The Golden Teak : Science and Technology Journal 7 (2), 1-11, 2020', 2020)
+    const sch = row('การ ศึกษา ศักยภาพ ชีว มวล สํา ห รับ ผลิต กระแส ไฟ ฟ า อํา เภ อ แม เมาะ จังหวัด ลํา ปาง', '', null)
+    const ps = preparePubs([tci, sch], [])
+    expect(ps.find((p) => p.title === sch.title)!.typeReason).toContain('ซ้ำ')
+  })
+
+  it('a row titled with only the journal name is not counted on its own', () => {
+    const junk = row('Energy Reports', '', 2021)
+    const k = `work:${preparePubs([junk], [])[0].titleNorm}`
+    const [p] = preparePubs([junk], [], [], [], [check(k, { foundType: 'journal', venue: 'Energy Reports', year: 2021 })], buildTciIndex([], [{ issn: '1', name: 'Energy Reports' }]))
+    expect(p.review?.auto).toBeUndefined()
   })
 })

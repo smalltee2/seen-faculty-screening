@@ -218,6 +218,7 @@ function StatusPill({ item }: { item: InboxItem }) {
   }
   if (item.kind === 'work') {
     const d = item.pubs[0].review?.decision
+    if (!d && item.pubs[0].review?.auto) return <span className="pill pill-ok">นับอัตโนมัติ</span>
     if (d) return <span className={`pill pill-${d === 'count' ? 'ok' : 'no'}`}>{d === 'count' ? 'นับ' : 'ไม่นับ'}</span>
     return <span className="pill pill-wait">รอตัดสิน</span>
   }
@@ -335,13 +336,27 @@ function WorkDetail({ item, nameOf, approvalKey, onChanged }: { item: Extract<In
         <div>
           <dt>ข้อมูลจากแหล่งข้อมูล</dt>
           <dd>
-            {p.venue || 'ไม่มีชื่อแหล่งตีพิมพ์'} · ปี {p.year ?? '—'} · {p.sources.join(', ')}
+            {r.sourceVenue || 'ไม่มีชื่อแหล่งตีพิมพ์'} · ปี {r.sourceYear ?? '—'} · {p.sources.join(', ')}
           </dd>
         </div>
         <div>
           <dt>เหตุที่ต้องตรวจ</dt>
           <dd>{p.typeReason}</dd>
         </div>
+        {r.sameWork ? (
+          <div>
+            <dt>ผลงานเดียวกันที่มีอยู่แล้ว</dt>
+            <dd>
+              <a href={`#/person/${encodeURIComponent(r.sameWork.key)}`}>{nameOf(r.sameWork.key)}</a>: {r.sameWork.title} · {r.sameWork.venue || '—'} · ปี {r.sameWork.year ?? '—'}
+            </dd>
+          </div>
+        ) : null}
+        {r.auto && !r.decision ? (
+          <div>
+            <dt>ตัดสินโดย</dt>
+            <dd>นับอัตโนมัติ: วารสารอยู่ใน {r.auto} (กด ไม่นับ ได้ถ้าไม่ถูกต้อง)</dd>
+          </div>
+        ) : null}
         {r.decision ? (
           <div>
             <dt>ตัดสินโดย</dt>
@@ -414,7 +429,7 @@ function WorkDetail({ item, nameOf, approvalKey, onChanged }: { item: Extract<In
         )}
       </dl>
       <p className="muted small">
-        กด นับ เมื่อเป็นบทความวารสาร หรือบทความในรายงานการประชุมที่เข้าเกณฑ์ ระบบจะนับตามประเภทที่ AI พบ{conf ? ' และถือว่างานประชุมผ่านเกณฑ์สมาคมแล้ว' : ''}
+        บทความวารสารที่ AI พบและวารสารอยู่ใน Scopus หรือ TCI กลุ่ม 1–2 นับอัตโนมัติ ส่วนรายการอื่นกด นับ เมื่อเป็นบทความวารสาร หรือบทความในรายงานการประชุมที่เข้าเกณฑ์ ระบบจะนับตามประเภทที่ AI พบ{conf ? ' และถือว่างานประชุมผ่านเกณฑ์สมาคมแล้ว' : ''}
       </p>
     </article>
   )

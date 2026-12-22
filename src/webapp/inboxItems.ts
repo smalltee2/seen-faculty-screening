@@ -30,7 +30,7 @@ export function workItems(pubs: Pub[], minYear: number): InboxItem[] {
     if (r.check ? y !== null && y < minYear : y === null || y < minYear) continue
     groups.set(r.key, [...(groups.get(r.key) ?? []), p])
   }
-  return [...groups].map(([key, ps]) => ({ kind: 'work' as const, id: workId(key), title: ps[0].title, status: ps[0].review?.decision ? ('decided' as const) : ('pending' as const), pubs: ps }))
+  return [...groups].map(([key, ps]) => ({ kind: 'work' as const, id: workId(key), title: ps[0].title, status: ps[0].review?.decision || ps[0].review?.auto ? ('decided' as const) : ('pending' as const), pubs: ps }))
 }
 
 /** Conference groups in the register window plus self-added works (withdrawn ones left out). */

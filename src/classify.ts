@@ -3,7 +3,8 @@
 // apply overrides.csv. Anything decided on weak evidence is marked uncertain
 // and goes to the review queue instead of being guessed.
 import { buildConferenceIndex, matchConference } from './conferences'
-import { NO_VENUE_REASON, applyReview, needsReview, workKey } from './workReview'
+import type { TciIndex } from './tci'
+import { NO_VENUE_REASON, applyReview, needsReview, settleReviews, workKey } from './workReview'
 import type { ConferenceEntry, CrossrefEntry, Override, Pub, PubType, RawPub, WorkCheck } from './types'
 
 /** Lowercase, Unicode-normalise, and strip punctuation and whitespace. */
@@ -300,8 +301,10 @@ export function pubMonthOf(members: RawPub[], crossref?: Pick<CrossrefEntry, 'pu
   return first(members.map((m) => m.biblio?.date)) || monthOfDate(crossref?.published) || first(members.map((m) => m.pubDate)) || monthOfDate(crossref?.publishedOnline)
 }
 
-export function preparePubs(rows: RawPub[], overrides: Override[], conferences: ConferenceEntry[] = [], crossref: CrossrefEntry[] = [], workChecks: WorkCheck[] = []): Pub[] {
-  return hideMatchedErrata(preparePubsAll(rows, overrides, conferences, crossref, workChecks))
+export function preparePubs(rows: RawPub[], overrides: Override[], conferences: ConferenceEntry[] = [], crossref: CrossrefEntry[] = [], workChecks: WorkCheck[] = [], tci?: TciIndex): Pub[] {
+  const pubs = preparePubsAll(rows, overrides, conferences, crossref, workChecks)
+  settleReviews(pubs, tci)
+  return hideMatchedErrata(pubs)
 }
 
 function preparePubsAll(rows: RawPub[], overrides: Override[], conferences: ConferenceEntry[], crossref: CrossrefEntry[], workChecks: WorkCheck[]): Pub[] {
