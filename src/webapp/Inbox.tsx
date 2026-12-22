@@ -345,7 +345,7 @@ function WorkDetail({ item, nameOf, approvalKey, onChanged }: { item: Extract<In
         </div>
         {r.sameWork ? (
           <div>
-            <dt>ผลงานเดียวกันที่มีอยู่แล้ว</dt>
+            <dt>อาจซ้ำกับผลงานที่มีอยู่แล้ว</dt>
             <dd>
               <a href={`#/person/${encodeURIComponent(r.sameWork.key)}`}>{nameOf(r.sameWork.key)}</a>: {r.sameWork.title} · {r.sameWork.venue || '—'} · ปี {r.sameWork.year ?? '—'}
             </dd>

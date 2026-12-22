@@ -167,3 +167,41 @@ describe('duplicates of works already on record (2026-12-22)', () => {
     expect(p.review?.auto).toBeUndefined()
   })
 })
+
+describe('near-duplicate titles never count on their own (2026-12-22)', () => {
+  const idx = buildTciIndex([], [{ issn: '1', name: 'Journal of Ecological Engineering' }])
+  const run = (old: RawPub, neu: RawPub) => {
+    const k = `work:${preparePubs([neu], [])[0].titleNorm}`
+    const ai = check(k, { foundType: 'journal', venue: 'Journal of Ecological Engineering', year: 2026 })
+    return preparePubs([old, neu], [], [], [], [ai], idx).find((p) => p.title === neu.title)!
+  }
+  it('a paper under its revised title waits for the admin with the other record shown', () => {
+    const p = run(
+      row('Modulatory effects of paraquat-tolerant cyanobacteria on herbicide toxicity in rice seedlings', 'Journal of Ecological Engineering 27 (4), 1-10, 2026', 2026),
+      row('Divergent effects of paraquat-tolerant cyanobacteria in modulating herbicide toxicity in rice seedlings', '', 2026),
+    )
+    expect(p.review?.auto).toBeUndefined()
+    expect(p.review?.sameWork?.title).toContain('Modulatory')
+  })
+  it('a Thai title spelled with another letter is a duplicate', () => {
+    const p = run(
+      row('ดีมานต์ เรสปอนส์ อัลกอริทึม สำหรับระบบการจัดการพลังงานในอาคาร', 'วารสารวิจัย 12 (1), 1-10, 2018', 2018),
+      row('ดี มา น ต์ เร ส ปอน ส์ อั ล กอ ลิ ทึม สำหรับ ระบบ การ จัดการ พลังงาน ใน อาคาร', '', null),
+    )
+    expect(p.typeReason).toContain('ซ้ำ')
+  })
+  it('two papers that differ only in the period are not merged', () => {
+    const p = run(
+      row('Phytoplankton diversity and water quality in Kwan Phayao during 2017 to 2018', 'Journal of X 1 (1), 1-10, 2024', 2024),
+      row('Phytoplankton diversity and water quality in Kwan Phayao during 2019 to 2020', '', 2024),
+    )
+    expect(p.review?.sameWork).toBeTruthy()
+  })
+  it('two records of one work, both under review, count once', () => {
+    const a = row('Some entirely new study of duck bone biochar adsorption', '', 2025)
+    const b = row('Some entirely new study of duck bone biochar adsorption. J Ecol Eng', '', 2025)
+    const c = (r: RawPub) => check(`work:${preparePubs([r], [])[0].titleNorm}`, { foundType: 'journal', venue: 'Journal of Ecological Engineering', year: 2025 })
+    const ps = preparePubs([a, b], [], [], [], [c(a), c(b)], idx)
+    expect(ps.filter((p) => evaluatePub(p, P, S).eligible === 'yes')).toHaveLength(1)
+  })
+})

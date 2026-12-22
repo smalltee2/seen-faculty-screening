@@ -22,7 +22,7 @@ export interface WorkReview {
   /** The venue and year the sources gave, before a decision replaced them. */
   sourceVenue: string
   sourceYear: number | null
-  /** The same work already settled for another lecturer (src/workReview.ts settleReviews). */
+  /** A settled record that is, or may be, this same work (settleReviews). */
   sameWork?: { key: string; title: string; venue: string; year: number | null }
 }
 
@@ -99,28 +99,52 @@ export function applyReview(pub: Pub, check: WorkCheck | null, entry: Conference
 /** Title for spotting the same work under another spelling: no tone or vowel marks (Scholar drops
  *  some in Thai titles) and no leading "Research Article" that Scholar copies from the PDF. */
 const looseTitle = (titleNorm: string) => titleNorm.replace(/\p{M}/gu, '').replace(/^researcharticle/, '')
-export function sameTitle(a: string, b: string): boolean {
-  const x = looseTitle(a)
-  const y = looseTitle(b)
-  if (x.length < 40 || y.length < 40) return x === y
-  return x.slice(0, 40) === y.slice(0, 40) || x.includes(y) || y.includes(x)
+
+interface TitleKey {
+  loose: string
+  grams: Set<string>
+  numbers: Set<string>
+}
+function titleKey(p: Pick<Pub, 'title' | 'titleNorm'>): TitleKey {
+  const loose = looseTitle(p.titleNorm)
+  const grams = new Set<string>()
+  for (let i = 0; i + 4 <= loose.length; i++) grams.add(loose.slice(i, i + 4))
+  return { loose, grams, numbers: new Set(p.title.match(/\d+/g) ?? []) }
+}
+const within = (a: Set<string>, b: Set<string>) => [...a].every((x) => b.has(x))
+
+/** Whether two titles name the same work. 'same': nearly all of the shorter title's 4-letter pieces
+ *  are in the other and the numbers agree ("2017 to 2018" is not "2019 - 2020"). 'maybe': much
+ *  alike, or the same opening; a paper published under a revised title looks like this, and so do two
+ *  papers of one series, so an admin decides. */
+export function titleMatch(a: TitleKey, b: TitleKey): 'same' | 'maybe' | null {
+  if (a.loose === b.loose) return 'same'
+  if (a.loose.length < 25 || b.loose.length < 25) return null
+  const [small, big] = a.grams.size <= b.grams.size ? [a.grams, b.grams] : [b.grams, a.grams]
+  let n = 0
+  for (const g of small) if (big.has(g)) n++
+  const share = n / small.size
+  if (share >= 0.9 && (within(a.numbers, b.numbers) || within(b.numbers, a.numbers))) return 'same'
+  return share >= 0.7 || a.loose.slice(0, 40) === b.loose.slice(0, 40) ? 'maybe' : null
 }
 
 /** Second pass over all works, after applyReview (classify.ts preparePubs):
  *  - a work under review that is another record of a work the same lecturer already has (Scholar
  *    keeps variant citations such as "PM2. 5" and "PM2.5", or a title with the journal pasted on)
  *    is a duplicate: not counted and taken out of the review;
- *  - one that another lecturer already has settled is left for the admin, with that record shown;
+ *  - one that only may be such a record, or that another lecturer already has, is left for the
+ *    admin with that record shown, and never counts on its own;
  *  - otherwise, with no admin decision, an AI-found journal article (with a year, not on low
  *    confidence) in a journal listed in Scopus or TCI กลุ่ม 1–2 counts on its own (Tum, 2026-12-22).
  *    A row whose title is only the journal's name is not a work and is left for the admin. */
 export function settleReviews(pubs: Pub[], idx?: TciIndex): void {
-  const settled = pubs.filter((p) => !p.review && COUNTABLE.has(p.type))
+  const settled = pubs.filter((p) => !p.review && COUNTABLE.has(p.type)).map((q) => ({ q, k: titleKey(q) }))
   for (const p of pubs) {
     const r = p.review
     if (!r) continue
-    const same = settled.filter((q) => sameTitle(q.titleNorm, p.titleNorm))
-    const mine = same.find((q) => q.key === p.key)
+    const k = titleKey(p)
+    const alike = settled.map(({ q, k: qk }) => ({ q, m: titleMatch(k, qk) })).filter((x) => x.m)
+    const mine = alike.find((x) => x.m === 'same' && x.q.key === p.key)?.q
     if (mine) {
       delete p.review
       delete p.conference
@@ -129,8 +153,10 @@ export function settleReviews(pubs: Pub[], idx?: TciIndex): void {
       p.typeReason = `ซ้ำกับผลงานที่มีอยู่แล้ว: ${mine.title}`
       continue
     }
-    if (same.length) {
-      const q = same[0]
+    if (alike.length) {
+      // The lecturer's own record first, then the closest match.
+      const rank = (x: (typeof alike)[number]) => (x.q.key === p.key ? 0 : 2) + (x.m === 'same' ? 0 : 1)
+      const q = [...alike].sort((x, y) => rank(x) - rank(y))[0].q
       r.sameWork = { key: q.key, title: q.title, venue: q.venue, year: q.year }
       continue
     }
@@ -147,6 +173,7 @@ export function settleReviews(pubs: Pub[], idx?: TciIndex): void {
     p.year = year
     p.venue = c.venue
     delete p.conference
+    settled.push({ q: p, k }) // a second record of this work must not count again
   }
 }
 
