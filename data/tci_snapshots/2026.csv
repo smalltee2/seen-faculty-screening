@@ -324,7 +324,7 @@ id,name_eng,name_local,abbrev_name,issn,eissn,tci_tier,status,main_area
 323,Chandrakasem Rajabhat University Journal of Graduate School,วารสารบัณฑิตวิทยาลัย มหาวิทยาลัยราชภัฏจันทรเกษม,CRU JGS,,2822-1176,2,active,social_sciences
 324,"Graduate School Journal, Surindra Rajabhat University",วารสารบัณฑิตวิทยาลัย มหาวิทยาลัยราชภัฏสุรินทร์,,1905-9949,,3,active,social_sciences
 325,Mahamakut Graduate School Journal (Humanities and Social Sciences),วารสารบัณฑิตศาส์น มหาวิทยาลัยมหามกุฏราชวิทยาลัย (สาขามนุษยศาสตร์และสังคมศาสตร์),MGSJ,1685-4063,2697-4843,3,active,social_sciences
-326,Journal of graduate studies Valaya Alongkorn Rajabhat University,วารสารบัณฑิตศึกษา มหาวิทยาลัยราชภัฏวไลยอลงกรณ์,J of GradVRU,,2985-1491,1,active,social_sciences
+326,Journal of graduate studies Valaya Alongkorn Rajabhat University,วารสารบัณฑิตศึกษา มหาวิทยาลัยราชภัฏวไลยอลงกรณ์,J of GradVRU,,2985-1491,none,inactive,social_sciences
 327,Sakon Nakhon Graduate Studies Journal,วารสารบัณฑิตศึกษา มหาวิทยาลัยราชภัฏสกลนคร,J.Grad.Skon,2774-0420,2697-3855,none,inactive,
 328,SSRU Graduate Studies Journal,วารสารบัณฑิตศึกษา มหาวิทยาลัยราชภัฏสวนสุนันทา,GSJ SSRU,2408-1620,,2,active,social_sciences
 329,Graduate School Journal Chiang Rai Rajabhat University,วารสารบัณฑิตศึกษา มหาวิทยาลัยราชภัฏเชียงราย,crru.grad.sch.j.,,3027-7884,1,active,social_sciences
@@ -1390,7 +1390,7 @@ id,name_eng,name_local,abbrev_name,issn,eissn,tci_tier,status,main_area
 11885,Science and Engineering Connect,,SECJ,,3027-7914,1,name_changed,physical_sciences
 11886,Journal of Local Research and Innovation,วารสารวิจัยและนวัตกรรมท้องถิ่น,,3027-7566,3027-7574,2,name_changed,social_sciences
 11887,RMUTP Research Journal Sciences and Technology,วารสารวิชาการและวิจัย มทร.พระนคร สาขาวิทยาศาสตร์และเทคโนโลยี,,,3027-8260,1,name_changed,physical_sciences
-11888,Journal of Educational Measurement Educational and Psychological Test Bureau,วารสารการวัดผลการศึกษา สำนักทดสอบทางการศึกษาและจิตวิทยา,JEM EPTB,3027-6683,3027-639X,2,name_changed,social_sciences
+11888,Journal of Educational Measurement Educational and Psychological Test Bureau,วารสารการวัดผลการศึกษา สำนักทดสอบทางการศึกษาและจิตวิทยา,JEM EPTB,,3027-639X,2,name_changed,social_sciences
 11889,Wittayasara: Integration Apply Engineering and Industrial Technology,วารสารวิชาการวิทยสารบูรณาการเทคโนโลยีอุตสาหกรรมและวิศวกรรมประยุกต์,,3027-8376,3056-9559,2,name_changed,life_sciences
 11890,"Asian Creative Architecture, Art and Design : ACAAD",,,,3027-8201,1,name_changed,social_sciences
 11891,"Thai Journal of Health, Physical Education and Recreation",,,,3027-8406,2,name_changed,social_sciences
@@ -1666,3 +1666,4 @@ id,name_eng,name_local,abbrev_name,issn,eissn,tci_tier,status,main_area
 12217,Communication and Media in Asia Pacific,,CMAP,,2630-0621,1,name_changed,social_sciences
 12218,Journal of Applied Sport Science and Integrative Well-Being,,,,3125-9685,2,name_changed,health_sciences
 12219,"Journal of Administration, Organization, and Development",,JAOD,,3125-9677,1,name_changed,social_sciences
+12220,Journal of Global Perspectives in Humanities and Social Sciences (J-GPHSS),,J-GPHSS,,3125-9871,1,name_changed,social_sciences
